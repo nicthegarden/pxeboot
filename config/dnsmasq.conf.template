@@ -1,0 +1,29 @@
+# PXE Boot Server Configuration - dnsmasq
+# This file is auto-generated. Modify via the web interface or manually restart the service.
+
+# DHCP Configuration
+dhcp-range=192.168.1.100,192.168.1.254,255.255.255.0,12h
+dhcp-option=option:router,192.168.1.1
+dhcp-option=option:dns-server,192.168.1.1,8.8.8.8
+
+# TFTP Configuration - serves PXE files
+enable-tftp
+tftp-root=/opt/pxeboot/tftp
+tftp-secure
+
+# PXE Boot Configuration
+dhcp-boot=pxelinux.0,,192.168.1.1
+
+# DHCP Tags for different architectures
+dhcp-option=tag:bios,60,"PXEClient"
+dhcp-option=tag:uefi32,60,"PXEClient:Arch:00006"
+dhcp-option=tag:uefi64,60,"PXEClient:Arch:00007"
+dhcp-option=tag:uefi,60,"PXEClient:Arch:00009"
+dhcp-boot=tag:bios,pxelinux.0,,192.168.1.1
+dhcp-boot=tag:uefi32,ipxe.efi,,192.168.1.1
+dhcp-boot=tag:uefi64,ipxe.efi,,192.168.1.1
+dhcp-boot=tag:uefi,ipxe.efi,,192.168.1.1
+
+# Logging
+log-facility=/var/log/dnsmasq.log
+log-dhcp

@@ -1,0 +1,27 @@
+node_modules/
+npm-debug.log
+.DS_Store
+.env
+dist/
+build/
+*.log
+
+# PXE Data
+/opt/pxeboot/
+/tftp/
+/data/
+/logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+
+# OS
+Thumbs.db
+.AppleDouble
+.LSOverride

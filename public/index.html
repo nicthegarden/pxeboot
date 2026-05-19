@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PXE Boot Server Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>PXE Boot Server Management</h1>
+            <div class="header-controls">
+                <div id="status-indicator" class="status-indicator offline">
+                    <span id="status-text">Offline</span>
+                </div>
+                <button id="refresh-btn" class="btn-icon">🔄</button>
+            </div>
+        </header>
+
+        <!-- Main Navigation -->
+        <nav class="main-nav">
+            <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-btn" data-tab="images">🖼️ Images</button>
+            <button class="nav-btn" data-tab="dhcp">🔧 DHCP Config</button>
+            <button class="nav-btn" data-tab="pxe">⚙️ PXE Config</button>
+            <button class="nav-btn" data-tab="docs">📖 Documentation</button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="content">
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="card">
+                    <h2>System Status</h2>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <label>DHCP Server</label>
+                            <div id="dhcp-status" class="status-value">Checking...</div>
+                        </div>
+                        <div class="status-item">
+                            <label>Server Uptime</label>
+                            <div id="server-uptime" class="status-value">--</div>
+                        </div>
+                        <div class="status-item">
+                            <label>Disk Usage</label>
+                            <div id="disk-usage" class="status-value">--</div>
+                        </div>
+                        <div class="status-item">
+                            <label>Active Leases</label>
+                            <div id="active-leases" class="status-value">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>DHCP Leases</h2>
+                    <div id="leases-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <th>MAC Address</th>
+                                    <th>Hostname</th>
+                                    <th>Expiry</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leases-tbody">
+                                <tr><td colspan="4">No active leases</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Quick Actions</h2>
+                    <div class="button-group">
+                        <button id="start-dhcp" class="btn btn-success">▶️ Start DHCP</button>
+                        <button id="stop-dhcp" class="btn btn-danger">⏹️ Stop DHCP</button>
+                        <button id="restart-dhcp" class="btn btn-warning">🔄 Restart DHCP</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Images Tab -->
+            <section id="images" class="tab-content">
+                <div class="card">
+                    <h2>Upload Boot Images</h2>
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="file-input" style="display: none;">
+                        <p>Drag and drop files here or click to select</p>
+                        <small>Supported: ISO, WIM, IMG, VHD, VHDX, Kernels (max 10GB)</small>
+                    </div>
+                    <div class="upload-progress" id="upload-progress" style="display: none;">
+                        <div class="progress-bar"><div id="progress-fill"></div></div>
+                        <span id="progress-text">0%</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>ISO Images</h2>
+                    <div id="iso-list" class="file-list">
+                        <p class="empty-state">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>WIM Files</h2>
+                    <div id="wim-list" class="file-list">
+                        <p class="empty-state">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Kernel Images</h2>
+                    <div id="kernels-list" class="file-list">
+                        <p class="empty-state">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Boot Loaders</h2>
+                    <div id="bootloaders-list" class="file-list">
+                        <p class="empty-state">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DHCP Config Tab -->
+            <section id="dhcp" class="tab-content">
+                <div class="card">
+                    <h2>DHCP Configuration (dnsmasq)</h2>
+                    <textarea id="dhcp-config" class="config-textarea" placeholder="Loading..."></textarea>
+                    <div class="button-group">
+                        <button id="save-dhcp-config" class="btn btn-primary">💾 Save Configuration</button>
+                        <button id="reload-dhcp-config" class="btn btn-secondary">🔄 Reload</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Configuration Guide</h2>
+                    <div class="info-box">
+                        <h3>Common Settings</h3>
+                        <ul>
+                            <li><strong>dhcp-range</strong>: IP address range for DHCP clients</li>
+                            <li><strong>dhcp-option</strong>: Various DHCP options (router, DNS, etc.)</li>
+                            <li><strong>tftp-root</strong>: Directory containing PXE boot files</li>
+                            <li><strong>dhcp-boot</strong>: Specifies bootloader file for different architectures</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PXE Config Tab -->
+            <section id="pxe" class="tab-content">
+                <div class="card">
+                    <h2>PXE Boot Menu Configuration</h2>
+                    <textarea id="pxe-config" class="config-textarea" placeholder="Loading..."></textarea>
+                    <div class="button-group">
+                        <button id="save-pxe-config" class="btn btn-primary">💾 Save Configuration</button>
+                        <button id="reload-pxe-config" class="btn btn-secondary">🔄 Reload</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>PXE Configuration Guide</h2>
+                    <div class="info-box">
+                        <h3>Example PXE Menu Format</h3>
+                        <pre><code>DEFAULT menu.c32
+MENU TITLE PXE Boot Menu
+TIMEOUT 50
+PROMPT 0
+
+LABEL Linux
+  MENU LABEL Linux Installation
+  KERNEL vmlinuz
+  APPEND initrd=initrd.img boot=casper
+
+LABEL Windows
+  MENU LABEL Windows PE
+  KERNEL ipxe.efi
+  APPEND root=/iso/windows.wim
+
+LABEL Local
+  MENU LABEL Boot from Local Disk
+  LOCALBOOT 0</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Documentation Tab -->
+            <section id="docs" class="tab-content">
+                <div class="card">
+                    <h2>📖 Getting Started Guide</h2>
+                    <div class="info-box">
+                        <h3>Directory Structure</h3>
+                        <pre>/opt/pxeboot/
+├── tftp/                    # TFTP server root (PXE files)
+│   ├── pxelinux.0          # BIOS bootloader
+│   ├── ipxe.efi            # UEFI bootloader
+│   ├── pxelinux.cfg/
+│   │   └── default          # Boot menu configuration
+│   └── ...                  # Other boot files
+├── data/
+│   ├── iso/                # ISO images
+│   ├── wim/                # Windows WIM files
+│   ├── images/             # Other disk images
+│   └── kernels/            # Kernel files
+└── config/                 # Configuration files</pre>
+
+                        <h3>How to Add Boot Images</h3>
+                        <ol>
+                            <li>Go to the <strong>Images</strong> tab</li>
+                            <li>Upload ISO, WIM, or kernel files using the upload area</li>
+                            <li>Files will be stored in appropriate directories</li>
+                            <li>Update PXE configuration to reference new images</li>
+                        </ol>
+
+                        <h3>Supported File Types</h3>
+                        <table class="info-table">
+                            <tr>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                            </tr>
+                            <tr>
+                                <td><strong>ISO</strong></td>
+                                <td>/opt/pxeboot/data/iso/</td>
+                                <td>CD/DVD images (Linux, Windows PE, etc.)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>WIM</strong></td>
+                                <td>/opt/pxeboot/data/wim/</td>
+                                <td>Windows Imaging Format files</td>
+                            </tr>
+                            <tr>
+                                <td><strong>IMG/VHD/VHDX</strong></td>
+                                <td>/opt/pxeboot/data/images/</td>
+                                <td>Disk images for various formats</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Kernels/Initrd</strong></td>
+                                <td>/opt/pxeboot/data/kernels/</td>
+                                <td>Kernel and initramfs files</td>
+                            </tr>
+                        </table>
+
+                        <h3>Network Configuration</h3>
+                        <p>The DHCP server is configured to assign addresses in the range <strong>192.168.1.100 - 192.168.1.254</strong>.</p>
+                        <p>To change this, edit the DHCP configuration tab and modify the <code>dhcp-range</code> line.</p>
+
+                        <h3>Firewall Rules (if needed)</h3>
+                        <pre><code># Allow DHCP
+sudo ufw allow 67/udp
+sudo ufw allow 68/udp
+
+# Allow TFTP
+sudo ufw allow 69/udp
+
+# Allow Web UI
+sudo ufw allow 8080/tcp</code></pre>
+
+                        <h3>Common Tasks</h3>
+                        <ul>
+                            <li><strong>Upload an ISO</strong>: Drag and drop in Images tab → will be served via TFTP</li>
+                            <li><strong>Create boot menu</strong>: Edit PXE Config to add boot options</li>
+                            <li><strong>Check connected devices</strong>: View DHCP Leases in Dashboard</li>
+                            <li><strong>Monitor system</strong>: Dashboard shows real-time status</li>
+                        </ul>
+
+                        <h3>Troubleshooting</h3>
+                        <ul>
+                            <li><strong>Server not responding</strong>: Check if running as root with <code>sudo</code></li>
+                            <li><strong>Port 8080 in use</strong>: Set <code>PORT</code> environment variable</li>
+                            <li><strong>DHCP not working</strong>: Ensure network interface is configured correctly</li>
+                            <li><strong>PXE boot hangs</strong>: Check TFTP files exist in /opt/pxeboot/tftp/</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>PXE Boot Server v1.0 | Open Source | <a href="https://github.com" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
